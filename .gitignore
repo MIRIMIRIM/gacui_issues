@@ -1,0 +1,5 @@
+build/
+sdk/
+.vs/
+*.user
+CMakeUserPresets.json

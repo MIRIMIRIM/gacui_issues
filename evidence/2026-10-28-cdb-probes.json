@@ -1,0 +1,26 @@
+{
+  "note": "Debugger-only probes launched with -G and a 40 second supervisor deadline. dump=true means the probe faulted; the mode and stack are described in ISSUES.md.",
+  "sdk_commit": "51725e7ba9ffccbc2f7ad27c000db29f3b8fc542",
+  "results": [
+    {
+      "mode": "picker-lifetime",
+      "timed_out": false,
+      "dump": true
+    },
+    {
+      "mode": "tooltip-close-uaf",
+      "timed_out": false,
+      "dump": false
+    },
+    {
+      "mode": "tooltip-child-uaf",
+      "timed_out": false,
+      "dump": false
+    },
+    {
+      "mode": "tooltip-owner-uaf",
+      "timed_out": false,
+      "dump": false
+    }
+  ]
+}
