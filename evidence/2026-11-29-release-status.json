@@ -1,0 +1,388 @@
+{
+  "reviewed_on": "2026-11-29",
+  "scope": "Unmodified upstream SDK only; application-adapted results are excluded.",
+  "execution": "Summary of existing 2026-11-29 SDK-upgrade artifacts, not new native runs for this documentation update.",
+  "configuration": "Windows x64 VS18 MSVC RelWithDebInfo",
+  "reproduction_commit": "8dc3f451414ee51a21bdcafb7ebb179c17dea36b",
+  "source_artifact_namespace": "Paths in source_receipt and source_verification are relative to the Aegisub checkout; excerpts and outcomes are retained here without machine paths or dumps.",
+  "source_verification": "build-dir/artifacts/gacui-1.5.2.1-20261129/verification.json",
+  "baseline_provenance": "The 1.5.2.0 sources came from git archive, so its original receipt_sdk_commit is null. source_sdk_commit comes from the upgrade verification manifest; the null is not replaced.",
+  "first_release_containing_source_fix": [
+    {
+      "modes": [
+        "tooltip-detach"
+      ],
+      "version": "1.5.1.1",
+      "release_commit": "25549db5b208c56bd25bcb26f46f8847c2a8a92e",
+      "fix_commit": "056ff4febefa2160240ad6f8b24026dd965e126a",
+      "scope": "SetTemporaryContentControl(nullptr) revokes popup placement by setting popupType=-1."
+    },
+    {
+      "modes": [
+        "picker-absolute"
+      ],
+      "version": "1.5.1.2",
+      "release_commit": "b5a92dce2df6052bea0875776b4d90d3f318245f",
+      "fix_commit": "4354ed587e51b6303f532763ce5c0b4c22955b10",
+      "scope": "Canonical absolute input bypasses the remembered-directory join; broader Windows path normalization is not established."
+    },
+    {
+      "modes": [
+        "tooltip-cancel",
+        "tooltip-lifetime"
+      ],
+      "version": "1.5.2.1",
+      "release_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "fix_commit": "7e3519ed8b3aada249e072dd73b36af3ee1172ac",
+      "scope": "Host destruction cancels the retained open/lifetime delay handles. The mouse-leave delay handle is still not retained."
+    }
+  ],
+  "version_check": "Compared tagged Import sources and git tag --contains for each fix. Earliest inclusion is source evidence, not a claim that every intermediate release was run.",
+  "stock_runs": [
+    {
+      "group": "baseline-tooltip",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/baseline-tooltip/0c887b13c54a413881ebd14253cdf81b/receipt.json",
+      "sdk_version": "1.5.2.0",
+      "source_sdk_commit": "5216547295da106812809b3820039663bf0658ee",
+      "receipt_sdk_commit": null,
+      "executable_sha256": "30761452dc5e07fa8a78a82872b829ca76a537ffa5a5c49b13533e5fd91bb418",
+      "deadline_seconds_per_process": 20,
+      "cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-cancel",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "after_host_destruction delay_status=0 expected_canceled=3"
+          ]
+        },
+        {
+          "mode": "tooltip-lifetime",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "host_destroyed=1 lifetime_status=0 expected_canceled=3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "stock-tooltip",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-tooltip/85379ff1240b4a159c212ed8472b6074/receipt.json",
+      "sdk_version": "1.5.2.1",
+      "source_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "receipt_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "deadline_seconds_per_process": 20,
+      "cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-cancel",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "after_host_destruction delay_status=3 expected_canceled=3"
+          ]
+        },
+        {
+          "mode": "tooltip-lifetime",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "host_destroyed=1 lifetime_status=3 expected_canceled=3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "stock-tooltip",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-tooltip/ca532eb2d045426ba78bee148c9c6c7d/receipt.json",
+      "sdk_version": "1.5.2.1",
+      "source_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "receipt_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "deadline_seconds_per_process": 20,
+      "cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-cancel",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "after_host_destruction delay_status=3 expected_canceled=3"
+          ]
+        },
+        {
+          "mode": "tooltip-lifetime",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "host_destroyed=1 lifetime_status=3 expected_canceled=3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "stock-tooltip",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-tooltip/f88e2809a9ef4689b5bc4c188e1ab7b2/receipt.json",
+      "sdk_version": "1.5.2.1",
+      "source_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "receipt_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "deadline_seconds_per_process": 20,
+      "cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-cancel",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "after_host_destruction delay_status=3 expected_canceled=3"
+          ]
+        },
+        {
+          "mode": "tooltip-lifetime",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "host_destroyed=1 lifetime_status=3 expected_canceled=3"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "stock-other",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-other/13f91b4b4363440aaf306b7d8f1e41b9/receipt.json",
+      "sdk_version": "1.5.2.1",
+      "source_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "receipt_sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "deadline_seconds_per_process": 20,
+      "cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "nested-delay",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "inside_nested delayed_calls=0 status=1",
+            "order=132 delayed_calls=1 expected_order=123"
+          ]
+        },
+        {
+          "mode": "combo-clear",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "before selected=0",
+            "after selected=0 expected=-1"
+          ]
+        },
+        {
+          "mode": "combo-enter",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "before popup_open=1 highlight=-1 text_length=15",
+            "after popup_open=0 highlight=-1 text_length=0 expected_text_length=15"
+          ]
+        },
+        {
+          "mode": "extent",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "dpi=120,120 requested=634,419 device=792,523 roundtrip=633,418"
+          ]
+        },
+        {
+          "mode": "long-path",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "input_length=380 exceeds_MAX_PATH=1",
+            "ArgumentException: The path is illegal."
+          ]
+        },
+        {
+          "mode": "alt-shortcut",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "shortcut_calls=0 mnemonic_calls=1 expected_shortcut_calls=1"
+          ]
+        },
+        {
+          "mode": "picker-absolute",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "real_sdk_factory=1 remembered_directory=1 relative_accepted=1 absolute_accepted=1 path_exception=0 error_messages=0"
+          ]
+        },
+        {
+          "mode": "tooltip-detach",
+          "expected_fixed_exit": 0,
+          "actual_exit": 0,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "content_detached=1 popup_position_type=-1 position_owner_retained=0 expected_revoked=1"
+          ]
+        },
+        {
+          "mode": "tooltip-refit",
+          "expected_fixed_exit": 0,
+          "actual_exit": 2,
+          "exit_code_available": true,
+          "timed_out": false,
+          "cleanup_attempted": false,
+          "stdout_excerpt": [
+            "long_client=612,21 short_client=612,21 short_minimum=22,22"
+          ]
+        }
+      ]
+    }
+  ],
+  "debugger_runs": [
+    {
+      "group": "stock-cdb",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-cdb/receipt.json",
+      "sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "process_deadline_seconds": 20,
+      "timeout_cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-child-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": null
+        },
+        {
+          "mode": "tooltip-owner-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": null
+        },
+        {
+          "mode": "tooltip-close-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": null
+        },
+        {
+          "mode": "tooltip-reuse",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": true,
+          "dump_recorded": true,
+          "completion_marker": null,
+          "exception_code": "0xc0000005",
+          "faulting_symbol": "vl::presentation::controls::GuiApplication::CloseOwnedPopups"
+        }
+      ]
+    },
+    {
+      "group": "stock-cdb-captured",
+      "source_receipt": "build-dir/artifacts/gacui-1.5.2.1-20261129/stock-cdb-captured/receipt.json",
+      "sdk_commit": "95c674217fcf9767a96d522558ab86a61eae7ccf",
+      "executable_sha256": "3aec3541c0586db697f230918a92cefc3ca36556df69771d57ab1d2011ac81dd",
+      "process_deadline_seconds": 20,
+      "timeout_cleanup_deadline_seconds": 5,
+      "results": [
+        {
+          "mode": "tooltip-child-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": "lifetime_callback_returned=1"
+        },
+        {
+          "mode": "tooltip-owner-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": "tooltip_timer_returned=1"
+        },
+        {
+          "mode": "tooltip-close-uaf",
+          "debugger_exit": 0,
+          "target_exit_text": null,
+          "timed_out": false,
+          "second_chance_failure": false,
+          "dump_recorded": false,
+          "completion_marker": "queued_close_callback_returned=1"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "A runner exit of zero permits collected contract failures with actual_exit=2.",
+    "Debugger exit zero is not a target pass; target exit text remains null, and callback markers and second-chance failures are evaluated separately.",
+    "The first CDB callback run did not capture target stdout. Its diagnostic replay is retained separately, not counted as another proven completion.",
+    "picker-lifetime and uia-quit were inspected in 1.5.2.1 source but were not rerun in this upgrade.",
+    "markers was not rerun. Physical input, IME, non-Windows hosts and different-DPI migration were not tested."
+  ]
+}

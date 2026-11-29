@@ -1,31 +1,99 @@
 # GacUI issue reproductions
 
-Standalone reproductions for twelve defects and two capability requests in
-**GacUI 1.5.1.0** (`vczh-libraries/Release`, release commit
+Standalone reproductions originally recorded for twelve defects and two capability
+requests in **GacUI 1.5.1.0** (`vczh-libraries/Release`, release commit
 `51725e7ba9ffccbc2f7ad27c000db29f3b8fc542`). Each reproduction links the
 **unmodified** `Import` sources: no patched SDK copy, no application code.
 
 Each mode below states the required contract and the observed result, so a mode
 name is usually all an upstream issue needs to reference.
 
+## Status as of GacUI 1.5.2.1 (2026-11-29)
+
+Current upstream baseline: **1.5.2.1**,
+[`95c67421`](https://github.com/vczh-libraries/Release/tree/95c674217fcf9767a96d522558ab86a61eae7ccf).
+The original 1.5.1.0 failures below remain historical evidence, not the current
+status. The table uses this README's mode numbers, not upstream issue numbering.
+Only **unmodified upstream** results count as fixes; application-local
+adaptations are excluded.
+
+| # | Mode | Status in stock 1.5.2.1 | First release containing the fix | Evidence / scope |
+| --- | --- | --- | --- | --- |
+| 1 | `nested-delay` | Open | — | Exit 2; nested dispatch still produces order `132`, not `123`. |
+| 2 | `combo-clear` | Open | — | Exit 2; selection remains 0 after setting -1. |
+| 3 | `combo-enter` | Open | — | Exit 2; unmatched draft length still changes from 15 to 0. |
+| 4 | `extent` | Open | — | Exit 2 at native DPI 120; round trip is `633 × 418` for requested `634 × 419`. |
+| 5 | `long-path` | Open (limit request) | — | Exit 2; 380-character input still throws `ArgumentException`. |
+| 6 | `alt-shortcut` | Open (priority request) | — | Exit 2; mnemonic runs once, shortcut never runs. |
+| 7 | `tooltip-cancel` | Fixed for the retained open-delay contract | **1.5.2.1** | Three runs: `Canceled (3)`, exit 0; 1.5.2.0: `Pending (0)`, exit 2. |
+| 8 | `tooltip-lifetime` | Fixed for the retained lifetime-delay contract | **1.5.2.1** | Three runs: `Canceled (3)`, exit 0; 1.5.2.0: `Pending (0)`, exit 2. |
+| 9 | `tooltip-detach` | Fixed for clearing borrowed placement | **1.5.1.1** | Exit 0; `popupType=-1` and placement owner revoked. First tagged source fix is 1.5.1.1, not 1.5.1.2 or 1.5.2.1. |
+| 10 | `tooltip-refit` | Open | — | Exit 2; `612 × 21` remains unchanged for short content with minimum `22 × 22`. |
+| 11 | `tooltip-reuse` | Open; now faults in this scenario | — | CDB records second-chance `0xc0000005` in `GuiApplication::CloseOwnedPopups` during owner destruction after native tooltip retirement. |
+| 12 | `picker-absolute` | Fixed for canonical absolute input | **1.5.1.2** | Exit 0; relative and canonical absolute input accepted, zero error messages. Broader path normalization is not covered by this fix. |
+
+First fixed versions come from the earliest release tags containing the actual
+source change, not from the date of the latest successful run:
+
+- [`056ff4fe`](https://github.com/vczh-libraries/Release/commit/056ff4febefa2160240ad6f8b24026dd965e126a),
+  first in **1.5.1.1**: `SetTemporaryContentControl(nullptr)` sets
+  `popupType=-1`. The additional tooltip-destructor detach is in 1.5.2.1.
+- [`4354ed58`](https://github.com/vczh-libraries/Release/commit/4354ed587e51b6303f532763ce5c0b4c22955b10),
+  first in **1.5.1.2**: `TryConfirm` checks `FilePath::IsAbsolutePath`
+  before joining the remembered directory. This is the canonical-input fix;
+  normalization, root and separator variants need separate acceptance.
+- [`7e3519ed`](https://github.com/vczh-libraries/Release/commit/7e3519ed8b3aada249e072dd73b36af3ee1172ac),
+  first in **1.5.2.1**: host destruction cancels the retained open/lifetime
+  handles, and delayed callbacks check disposal. **The mouse-leave close delay
+  still drops its returned handle.** Disposal guards are not explicit
+  cancellation of that untracked handle; the wider tooltip lifetime/retirement
+  issue must not be closed wholesale.
+
+| Additional probe / capability | Status in stock 1.5.2.1 | Fixed version / evidence |
+| --- | --- | --- |
+| `picker-lifetime` | Open, source-confirmed | No fixed version. Generated picker code still attaches model-event handlers without owning their detach tokens. The historical crash is retained; this upgrade did not rerun the crash probe. |
+| `uia-quit` | Open, source-confirmed | No fixed version. Both `PeekMessage` loops in `WindowsUIAutomationDispatcher::Stop` still cast/dereference `lParam` without rejecting `WM_QUIT`. The 1.5.2.1 UIA theme-lifecycle rewrite is not this fix; no new crash run is claimed. |
+| `tooltip-child-uaf`, `tooltip-owner-uaf`, `tooltip-close-uaf` | No crash reproduced in the recorded scenarios | Completion markers observed with no second-chance fault or timeout. These probes also did not crash on 1.5.1.0, so their success alone cannot date or prove a fix. |
+| `markers` | Capability boundary; not revalidated | No fixed version established. The 1.5.1.0 shaping-cluster observation remains historical; 1.5.2.1 remote-renderer caret changes do not establish native Direct2D per-occurrence marker support. |
+
+The portable [release-status evidence](evidence/2026-11-29-release-status.json)
+records existing SDK-upgrade receipts, exact SDK/reproduction revisions,
+executable hashes, process results and selected stdout observations. The same
+reproduction sources (`8dc3f451`) were used for the 1.5.2.0/1.5.2.1 comparison.
+Earliest tag inclusion is **source evidence**, not a claim that every intermediate
+release was run. No native tests were rerun just for this documentation update.
+The first CDB callback run lacked target stdout; its capture-corrected diagnostic
+replay is listed separately. Debugger exit 0 is not a target pass: target exit
+codes remain unknown, and completion markers/faults are evaluated separately.
+
 ## Build
 
 Windows x64, MSVC, CMake 3.25 or newer, and a GacUI Release checkout:
 
 ```powershell
-git clone --branch 1.5.1.0 --depth 1 https://github.com/vczh-libraries/Release sdk
+git clone --branch 1.5.2.1 --depth 1 https://github.com/vczh-libraries/Release sdk
 cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DGACUI_IMPORT_DIR="$PWD/sdk/Import"
 cmake --build build --config RelWithDebInfo --parallel 3
 ```
 
 `GACUI_IMPORT_DIR` must be the `Import` directory of that checkout; it defaults
-to `vendor/gacui/Import` if the sources are vendored instead.
+to `vendor/gacui/Import` if the sources are vendored instead. Use branch
+`1.5.1.0` instead to reproduce the original baseline failures.
 
 ## Run
 
 ```powershell
-pwsh -File run.ps1 -SdkDir sdk
+# Run in PowerShell 7, from the repository root.
+./run.ps1 -SdkDir sdk -Modes @(
+    'nested-delay', 'combo-clear', 'combo-enter', 'extent', 'long-path',
+    'alt-shortcut', 'tooltip-cancel', 'tooltip-lifetime', 'tooltip-detach',
+    'tooltip-refit', 'picker-absolute', 'markers'
+)
 ```
+
+`tooltip-reuse` is deliberately omitted above: on 1.5.2.1 it crashes and must
+use the supervised CDB workflow below. It remains in the runner's historical
+default set, so **do not omit `-Modes` when checking 1.5.2.1**.
 
 The runner launches each mode once with a non-resettable 20-second process
 limit. Timeout cleanup has a separate five-second exit deadline, records any
@@ -36,23 +104,27 @@ codes and timeout state.
 
 `exit 2` means "the required contract was not met" (the bug is present); a fixed
 SDK returns `0`. `markers` returns `0` for a completed capability observation.
-A missing report is never treated as success.
+A missing report is never treated as success. The runner itself accepts both
+0 and 2 as collected outcomes; a successful runner does not mean all contracts
+passed.
 
-Verified on Windows x64, MSVC, RelWithDebInfo, actual native DPI 120. The
+The **original 1.5.1.0 baseline** was verified on Windows x64, MSVC,
+RelWithDebInfo, actual native DPI 120. The
 collected results are kept in [evidence/2026-10-28-receipt.json](evidence/2026-10-28-receipt.json)
 (all twelve defect modes `2`, `markers` `0`, no timeouts) and
 [evidence/2026-10-28-cdb-probes.json](evidence/2026-10-28-cdb-probes.json)
 (`picker-lifetime` faulted and produced a dump; the three tooltip probes did not).
 
-## Defect reproductions
+## Original 1.5.1.0 defect reproductions
 
-Twelve upstream issues are covered. Ten run in the default runner (through
-twelve modes, because the two tooltip rows need a pair each); the file-picker
-subscription leak and the UIA shutdown crash are debugger-only probes because
-they fault the process. "Kind" separates a crash or lifetime violation from a
-wrong-but-safe result and from a priority/limit request.
+The original default runner covers ten upstream issues through twelve defect
+modes; tooltip delay and fit/reuse contracts each need a pair. The file-picker
+subscription leak and UIA shutdown crash use debugger-only probes because they
+fault the process. On 1.5.2.1, also run `tooltip-reuse` under CDB as noted above.
+"Kind" separates a crash or lifetime violation from a wrong-but-safe result and
+from a priority/limit request.
 
-| # | Mode | Kind | Minimal action | Observed | Required contract |
+| # | Mode | Kind | Minimal action | Observed in 1.5.1.0 | Required contract |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `nested-delay` | wrong result | Queue one due delay and one ordinary callback; the callback drains the same `SharedAsyncService` recursively. | Nested callback sees zero timer calls; order `132` instead of `123`; exit 2. | A due delayed callback must be reachable from a nested dispatch, and must stay cancelable until it actually runs. |
 | 2 | `combo-clear` | wrong result (API gap) | Add one text-list item, select index 0, then call `SetSelectedIndex(-1)`. | Selection remains `0`; exit 2. | The public setter must reach the same "no selection" state the control already uses internally (`-1`). |
@@ -90,6 +162,9 @@ present in both 1.5.0.0 (`1351fc7f`) and 1.5.1.0; they were compared rather than
 bisected.
 
 ## Why these are defects and not design choices
+
+This diagnosis describes the original 1.5.1.0 baseline. Use the current status
+tables above for subsequent fixes and remaining limitations.
 
 - `nested-delay`: 1.5.1.0 already re-checks ordinary task items under the lock so
 a nested loop can run them (`ExecuteAsyncTasks`, task loop), but the delay loop
@@ -146,7 +221,7 @@ sxd -c2 ".exr -1;kn 20;dv /t;.dump /m build/<mode>.dmp;q" eh
 g
 ```
 
-| Mode | Observed result |
+| Mode | Observed result in 1.5.1.0 |
 | --- | --- |
 | `uia-quit` | First- and second-chance `0xc0000005` at `WindowsUIAutomationDispatcher::Stop+0x85`, reading address 8. CDB locals show `message={msg=0x12, wp=0x25, lp=0}` and `request=nullptr`. Sequence: real dispatcher constructor, `PostQuitMessage(37)`, `Stop()`. |
 | `picker-lifetime` | Access violation `0xc0000005` reading `0xffffffffffffffff` in the `IsLoadingFilesChanged` handler (`__vwsnf43_...FilePickerControl_Initialize_`), called from `FileDialogViewModel::RefreshFiles`' completion lambda through `SharedAsyncService::ExecuteAsyncTasks`. Sequence: create the real picker, start `RefreshFiles`, destroy the dialog, then drain the real worker. |
@@ -155,8 +230,9 @@ g
 | `tooltip-close-uaf` | Executed the queued mouse-leave close callback after deleting the owner it captured; returned, no access violation. The callback is queued without retaining its handle (`GacUI.cpp:2183-2186`), so the host cannot cancel it; that untracked-handle fact belongs to the tooltip-delay issue, not a separate
 crash proof. |
 
-These four modes remain accepted mode names but are excluded from the runner's
-default set and `ValidateSet`.
+These five modes remain accepted mode names but are excluded from the runner's
+default set and `ValidateSet`. For 1.5.2.1, also use this debugger workflow for
+`tooltip-reuse`; its current crash is recorded in the status table above.
 
 ## Coverage gaps
 
@@ -170,8 +246,9 @@ through the picker is not exercised.
 the field was not reproduced in this process.
 - Physical input, IME, other DPI scales, multi-monitor and non-Windows hosts are
 not covered.
-- `tooltip-child-uaf`, `tooltip-owner-uaf` and `tooltip-close-uaf` executed a
-dangling callback without faulting; treat them as probes, not as crash evidence.
+- On the original baseline, `tooltip-child-uaf`, `tooltip-owner-uaf` and
+`tooltip-close-uaf` executed a dangling callback without faulting. Neither that
+result nor the guarded 1.5.2.1 completions establish universal absence of UAF.
 
 The sources follow the surrounding clang-format style; clang-tidy was run from a
 separate Ninja compile database and reports only readability diagnostics.
